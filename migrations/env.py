@@ -2,6 +2,11 @@
 from __future__ import annotations
 
 import os
+import sys
+
+# make `app` importable no matter how alembic is invoked (console script
+# does not add the working directory to sys.path)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool

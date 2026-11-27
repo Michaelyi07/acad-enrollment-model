@@ -9,27 +9,27 @@ are masked with `<repo>`; nothing else was altered.
 - OS: Windows x64, Python 3.13.14
 - Database: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit — host 127.0.0.1, port 5433, database `acad_enrollment_test`
 - Packages: sqlalchemy 2.1.8 / alembic 1.20.1 / psycopg 3.3.9 / pytest 9.2.0
-- Captured: 2026-11-27 20:58:48 (UTC+8)
+- Captured: 2026-11-27 21:04:32 (UTC+8)
 
 ## 1. Migration: upgrade, zero-drift check, round trip
 
 
-$ python -m alembic upgrade head
+$ alembic upgrade head
 
 (exit code 0)
 
 
-$ python -m alembic check
+$ alembic check
 No new upgrade operations detected.
 (exit code 0)
 
 
-$ python -m alembic downgrade base
+$ alembic downgrade base
 
 (exit code 0)
 
 
-$ python -m alembic upgrade head (round trip)
+$ alembic upgrade head (round trip)
 
 (exit code 0)
 
@@ -37,7 +37,7 @@ $ python -m alembic upgrade head (round trip)
 Offline DDL emitted by the migration (alembic --sql, shows the partial unique index verbatim):
 
 
-$ python -m alembic upgrade head --sql (offline, prints DDL)
+$ alembic upgrade head --sql (offline, prints DDL)
 BEGIN;
 
 CREATE TABLE alembic_version (
@@ -120,7 +120,7 @@ DETAIL:  键值"(registration_id)=(33333333-3333-3333-3333-333333333333)" 已经
 
 $ invalid source value -> check constraint fires, insert rejected
 错误:  关系 "acad_enrollment" 的新列违反了检查约束 "ck_ck_acad_enrollment_source"
-DETAIL:  失败, 行包含(20394a46-3ed8-4592-ac61-e7868d340459, 05b2d6de-97d8-4fb0-b297-49eeba04c588, d9b4cbec-b77c-43b8-8fa3-f6cd3e33f5e8, 2026-11-27 20:59:19.232313+08, null, 2026-11-27 20:59:19.232313+08, null, 369b4e22-5a3a-4a2d-86bf-fbcb57028851, null, null, null, t, null, null, fax, registered, null).
+DETAIL:  失败, 行包含(0152a8e9-26e4-41ba-8dd4-46bcebaf526f, ff3da3da-39bb-4944-b986-1452b6135719, c342b236-023a-4f5f-b7c8-f98c2f054499, 2026-11-27 21:05:02.955122+08, null, 2026-11-27 21:05:02.955122+08, null, d07f3be8-496a-499d-9ab7-ac9b973ca59b, null, null, null, t, null, null, fax, registered, null).
 (exit code 1)
 
 
@@ -170,7 +170,7 @@ tests/test_registration_id_unique.py::test_null_registration_id_rows_coexist PAS
 tests/test_source_enum.py::test_all_source_values_accepted PASSED        [ 94%]
 tests/test_source_enum.py::test_invalid_source_rejected PASSED           [100%]
 
-============================= 19 passed in 7.98s ==============================
+============================= 19 passed in 12.03s =============================
 <repo> PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
 The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 
