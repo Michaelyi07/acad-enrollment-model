@@ -17,12 +17,7 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-os.environ.setdefault(
-    "DATABASE_URL",
-    "postgresql+psycopg://postgres@127.0.0.1:5433/acad_enrollment_test",
-)
-
-DATABASE_URL = os.environ["DATABASE_URL"]
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
 import pytest  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
@@ -38,6 +33,12 @@ def _alembic_config() -> Config:
 
 @pytest.fixture(scope="session", autouse=True)
 def migrated_schema():
+    if not DATABASE_URL:
+        pytest.fail(
+            "DATABASE_URL is not set — configuration is read only from the "
+            "environment. Export it first, e.g. "
+            "postgresql+psycopg://postgres@127.0.0.1:5433/acad_enrollment_test"
+        )
     if not DATABASE_URL.startswith("postgresql"):
         pytest.fail(
             "These tests must run against PostgreSQL "

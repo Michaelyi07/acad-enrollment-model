@@ -15,10 +15,15 @@ from app.models import Base
 
 config = context.config
 
-# DATABASE_URL wins if set (tests / CI set it); otherwise fall back to the
-# value in alembic.ini.
-if os.environ.get("DATABASE_URL"):
-    config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
+# DATABASE_URL is required — configuration and credentials are read only
+# from environment variables, never from alembic.ini.
+url = os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
+if not url or not url.strip():
+    raise SystemExit(
+        "DATABASE_URL is not set. Configuration and credentials are read only "
+        "from environment variables — export DATABASE_URL first."
+    )
+config.set_main_option("sqlalchemy.url", url)
 
 target_metadata = Base.metadata
 

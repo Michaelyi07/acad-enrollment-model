@@ -9,7 +9,7 @@ are masked with `<repo>`; nothing else was altered.
 - OS: Windows x64, Python 3.13.14
 - Database: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit — host 127.0.0.1, port 5433, database `acad_enrollment_test`
 - Packages: sqlalchemy 2.1.8 / alembic 1.20.1 / psycopg 3.3.9 / pytest 9.2.0
-- Captured: 2026-11-27 21:04:32 (UTC+8)
+- Captured: 2026-11-27 21:14:21 (UTC+8)
 
 ## 1. Migration: upgrade, zero-drift check, round trip
 
@@ -67,8 +67,8 @@ CREATE TABLE acad_enrollment (
     synced_at TIMESTAMP WITH TIME ZONE, 
     CONSTRAINT pk_acad_enrollment PRIMARY KEY (id), 
     CONSTRAINT uq_acad_enrollment_registration_id UNIQUE (registration_id), 
-    CONSTRAINT ck_ck_acad_enrollment_source CHECK (source IN ('mini', 'staff', 'import')), 
-    CONSTRAINT ck_ck_acad_enrollment_last_synced_state CHECK (last_synced_state IN ('registered', 'waitlisted', 'pending_review', 'rejected', 'cancelled', 'checked_in', 'no_show'))
+    CONSTRAINT ck_acad_enrollment_source CHECK (source IN ('mini', 'staff', 'import')), 
+    CONSTRAINT ck_acad_enrollment_last_synced_state CHECK (last_synced_state IN ('registered', 'waitlisted', 'pending_review', 'rejected', 'cancelled', 'checked_in', 'no_show'))
 );
 
 CREATE INDEX ix_acad_enrollment_session_state ON acad_enrollment (session_id, last_synced_state);
@@ -119,8 +119,8 @@ DETAIL:  键值"(registration_id)=(33333333-3333-3333-3333-333333333333)" 已经
 
 
 $ invalid source value -> check constraint fires, insert rejected
-错误:  关系 "acad_enrollment" 的新列违反了检查约束 "ck_ck_acad_enrollment_source"
-DETAIL:  失败, 行包含(0152a8e9-26e4-41ba-8dd4-46bcebaf526f, ff3da3da-39bb-4944-b986-1452b6135719, c342b236-023a-4f5f-b7c8-f98c2f054499, 2026-11-27 21:05:02.955122+08, null, 2026-11-27 21:05:02.955122+08, null, d07f3be8-496a-499d-9ab7-ac9b973ca59b, null, null, null, t, null, null, fax, registered, null).
+错误:  关系 "acad_enrollment" 的新列违反了检查约束 "ck_acad_enrollment_source"
+DETAIL:  失败, 行包含(a1507819-d677-4099-91bf-a69e5ba0b438, aa30377d-0001-460d-82e7-216b65de8245, a4cfe2b0-94fa-48c6-aba7-957ae9ed5b2d, 2026-11-27 21:14:51.63767+08, null, 2026-11-27 21:14:51.63767+08, null, 13bd1fa3-3c9e-459e-9e33-307594d2d155, null, null, null, t, null, null, fax, registered, null).
 (exit code 1)
 
 
@@ -170,7 +170,7 @@ tests/test_registration_id_unique.py::test_null_registration_id_rows_coexist PAS
 tests/test_source_enum.py::test_all_source_values_accepted PASSED        [ 94%]
 tests/test_source_enum.py::test_invalid_source_rejected PASSED           [100%]
 
-============================= 19 passed in 12.03s =============================
+============================= 19 passed in 22.65s =============================
 <repo> PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
 The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 
